@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vera · Merchant Engagement Studio</title>
+<style>
+:root{
+  --bg:#0b0d12; --panel:#12151d; --panel2:#171b25; --line:#232838; --text:#e7e9f0; --muted:#8b92a7; --faint:#5d6479;
+  --accent:#7c5cff; --accent2:#22d3a6; --warn:#f5a524; --bad:#ff5c7a; --good:#22d3a6; --chip:#1d2230;
+  --wa-bg:#0b141a; --wa-out:#005c4b; --wa-in:#202c33; --wa-text:#e9edef;
+  --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box} html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 600px at 80% -10%, #1b1540 0%, transparent 60%),var(--bg);color:var(--text);
+  font:14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;background:rgba(10,12,18,.6);backdrop-filter:blur(8px)}
+.brand{display:flex;gap:10px;align-items:center;margin:2px 8px 22px}
+.logo{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 210deg,var(--accent),var(--accent2),var(--accent));display:grid;place-items:center;font-weight:800;color:#0b0d12}
+.brand b{display:block;font-size:15px}.brand small{color:var(--muted);font-size:11px}
+nav button{all:unset;display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;border-radius:10px;color:var(--muted);cursor:pointer;margin:2px 0;box-sizing:border-box}
+nav button:hover{background:var(--panel2);color:var(--text)}
+nav button.on{background:linear-gradient(90deg,rgba(124,92,255,.22),rgba(124,92,255,.04));color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
+nav .ic{width:18px;text-align:center;opacity:.9}
+.side-foot{position:absolute;bottom:16px;left:14px;right:14px;font-size:11px;color:var(--faint)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(34,211,166,.15)}
+main{padding:26px 30px 60px;max-width:1500px}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:15px;margin:0 0 12px} .sub{color:var(--muted);margin:0 0 22px}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px}
+.card{background:linear-gradient(180deg,var(--panel),#10131a);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.5px}.kpi .l{color:var(--muted);font-size:12px}
+.kpi .s{font-size:11.5px;color:var(--faint);margin-top:4px}
+.pipeline{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.step{flex:1 1 150px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.step b{display:block;font-size:12.5px;margin-bottom:3px}.step span{color:var(--muted);font-size:12px}
+.step .n{position:absolute;top:10px;right:12px;color:var(--faint);font-family:var(--mono);font-size:11px}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:var(--accent);color:white;font-weight:600;font-size:13px;box-sizing:border-box}
+.btn:hover{filter:brightness(1.1)} .btn.ghost{background:var(--chip);color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn.sm{padding:5px 10px;font-size:12px}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 11px;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{font-family:var(--mono);font-size:12px;width:100%;min-height:220px;resize:vertical}
+.studio{grid-template-columns:330px minmax(360px,420px) 1fr;align-items:start}
+.tlist{max-height:calc(100vh - 230px);overflow:auto;margin-top:10px;padding-right:4px}
+.titem{padding:9px 11px;border-radius:10px;border:1px solid transparent;cursor:pointer;margin-bottom:4px}
+.titem:hover{background:var(--panel2)} .titem.on{background:rgba(124,92,255,.12);border-color:rgba(124,92,255,.45)}
+.titem .k{font-weight:600;font-size:12.5px}.titem .m{color:var(--muted);font-size:11.5px}
+.tag{font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--muted);border:1px solid var(--line);margin-left:4px}
+.tag.cust{color:#ffd28a;border-color:#4a3a1a}.tag.gen{color:#8fb7ff;border-color:#243a66}
+/* phone */
+.phone{background:#000;border-radius:34px;padding:10px;border:1px solid #2a2f3d;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.screen{background:var(--wa-bg);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:620px}
+.wa-head{background:#1f2c34;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:700;color:#0b0d12;font-size:13px}
+.wa-head b{font-size:14px;color:var(--wa-text);display:block}.wa-head small{color:#8696a0;font-size:11.5px}
+.wa-body{flex:1;overflow:auto;padding:14px 12px;background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:18px 18px}
+.bubble{max-width:86%;padding:8px 10px 18px;border-radius:10px;margin:6px 0;color:var(--wa-text);font-size:13.5px;white-space:pre-wrap;position:relative;word-wrap:break-word}
+.bubble.out{background:var(--wa-out);margin-left:auto;border-top-right-radius:3px}
+.bubble.in{background:var(--wa-in);border-top-left-radius:3px}
+.bubble .t{position:absolute;right:8px;bottom:3px;font-size:10px;color:rgba(233,237,239,.55)}
+.sys{text-align:center;margin:8px auto;font-size:11.5px;color:#8696a0;background:#182229;border-radius:8px;padding:4px 10px;width:fit-content;max-width:90%}
+.sys.wait{color:#ffd28a}.sys.end{color:#ff9db0}
+.wa-input{display:flex;gap:8px;padding:10px;background:#1f2c34}
+.wa-input input{flex:1;background:#2a3942;border:none;border-radius:20px;padding:9px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{cursor:pointer;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--text)}
+.chip:hover{border-color:var(--accent)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:12.5px}
+.kv div:nth-child(odd){color:var(--muted)} .mono{font-family:var(--mono);font-size:12px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px}
+.ok{color:var(--good)} .no{color:var(--bad)} .meh{color:var(--warn)}
+.levers span{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border-radius:999px;font-size:11.5px;background:rgba(34,211,166,.1);color:#7cf0cd;border:1px solid rgba(34,211,166,.25)}
+.facts li{margin:3px 0;color:#c8cddc;font-size:12.5px}
+.rationale{background:var(--panel2);border-left:3px solid var(--accent);padding:10px 12px;border-radius:8px;color:#cfd3e0;font-size:13px}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;padding:5px 11px;border-radius:8px;font-size:12px;color:var(--muted);border:1px solid transparent}
+.tabs button.on{background:var(--panel2);color:var(--text);border-color:var(--line)}
+pre.json{background:#0a0c11;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:380px;overflow:auto;font-size:11.5px;margin:0;color:#b9c0d4}
+.results{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.res .hd{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.res .body{white-space:pre-wrap;font-size:13px;color:#dfe3ee;background:var(--panel2);border-radius:10px;padding:10px;border:1px solid var(--line)}
+.res .ft{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.log{font-family:var(--mono);font-size:12px;max-height:560px;overflow:auto}
+.log .row{display:grid;grid-template-columns:86px 70px 1fr;gap:10px;padding:6px 4px;border-bottom:1px dashed #1e2331}
+.log .kind{font-weight:600}.k-send{color:var(--accent2)}.k-reply{color:#8fb7ff}.k-tick{color:var(--warn)}.k-context{color:var(--muted)}.k-error{color:var(--bad)}
+.empty{color:var(--faint);text-align:center;padding:40px 10px}
+.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+.score{font-family:var(--mono);font-size:11px}
+@media (max-width:1200px){.studio{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.app{grid-template-columns:1fr}aside{position:relative;height:auto}.side-foot{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">V</div><div><b>Vera</b><small>Merchant Engagement Studio</small></div></div>
+    <nav id="nav">
+      <button data-v="overview" class="on"><span class="ic">◎</span>Overview</button>
+      <button data-v="studio"><span class="ic">✎</span>Composer Studio</button>
+      <button data-v="lab"><span class="ic">💬</span>Conversation Lab</button>
+      <button data-v="tests"><span class="ic">✓</span>Test Suite (30)</button>
+      <button data-v="live"><span class="ic">⟲</span>Live Judge Monitor</button>
+    </nav>
+    <div class="side-foot">
+      <div class="pill" id="health"><span class="dot"></span>checking…</div>
+      <div style="margin-top:8px" id="llmlabel"></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ============ OVERVIEW ============ -->
+    <section class="view on" id="v-overview">
+      <h1>Vera — grounded, one-signal merchant messaging</h1>
+      <p class="sub">Each message is grounded in the four contexts. It has one reason to reply now and one CTA, in the category's voice and the merchant's language.</p>
+      <div class="grid kpis" id="kpis"></div>
+      <div class="card" style="margin-top:16px">
+        <h2>Composition pipeline</h2>
+        <div class="pipeline">
+          <div class="step"><span class="n">01</span><b>Context views</b><span>Normalise 4 contexts; derive peer gaps, worst/best delta, segment counts, live vs catalog offers</span></div>
+          <div class="step"><span class="n">02</span><b>Trigger router</b><span>25+ handlers + fuzzy and digest-ref routing + a grounded generic path for unseen kinds</span></div>
+          <div class="step"><span class="n">03</span><b>One signal</b><span>Pick the single strongest anchor: citation, merchant number, review quote, price gap</span></div>
+          <div class="step"><span class="n">04</span><b>Voice + language</b><span>Category tone (clinical / operator / coach); Hindi-English code-mix by city and preference</span></div>
+          <div class="step"><span class="n">05</span><b>Single CTA</b><span>Lands in the last sentence: YES / CONFIRM / slot 1-2; no multi-asks</span></div>
+          <div class="step"><span class="n">06</span><b>Validator</b><span>Every number traced to context; taboo words, URLs and multiple CTAs blocked</span></div>
+          <div class="step"><span class="n">07</span><b>Optional LLM polish</b><span>Temperature 0; rejected unless it adds zero new facts</span></div>
+        </div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+        <div class="card"><h2>Reply engine</h2>
+          <div class="kv">
+            <div>Auto-reply</div><div>Tracked per merchant across conversations: nudge → wait 24h → end</div>
+            <div>Intent switch</div><div>"yes / let's do it / kar do" → deliver the artifact now; no re-qualifying</div>
+            <div>Hostile / opt-out</div><div>End immediately and suppress future sends</div>
+            <div>Off-topic</div><div>One-line decline, then back to the thread</div>
+            <div>Language</div><div>Re-detected every turn (Hinglish in → Hinglish out)</div>
+            <div>Repetition</div><div>Never sends the same body twice in a conversation</div>
+          </div>
+        </div>
+        <div class="card"><h2>Judge contract</h2>
+          <div class="kv mono" id="contract"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STUDIO ============ -->
+    <section class="view" id="v-studio">
+      <h1>Composer Studio</h1>
+      <p class="sub">Pick any of the 100 dataset triggers, or edit the JSON to test new context (post-submission injection).</p>
+      <div class="grid studio">
+        <div class="card">
+          <div class="row2"><input id="q" placeholder="Search kind, merchant, city…" style="flex:1" />
+            <select id="fcat"><option value="">All</option></select></div>
+          <div class="row2" style="margin-top:8px"><label class="pill"><input type="checkbox" id="fseed" style="margin:0"> seed only</label>
+            <label class="pill"><input type="checkbox" id="fcust" style="margin:0"> customer-facing</label></div>
+          <div class="tlist" id="tlist"></div>
+        </div>
+        <div>
+          <div class="phone"><div class="screen">
+            <div class="wa-head"><div class="avatar" id="av">V</div><div><b id="whoTo">Select a trigger</b><small id="whoSub">—</small></div></div>
+            <div class="wa-body" id="waOne"><div class="empty">Composed message appears here</div></div>
+          </div></div>
+        </div>
+        <div class="grid" style="gap:14px">
+          <div class="card">
+            <div class="row2" style="justify-content:space-between"><h2 style="margin:0">Decision</h2><span class="pill score" id="lat"></span></div>
+            <div class="kv" id="meta" style="margin-top:10px"></div>
+            <div style="margin-top:12px" class="rationale" id="rat">—</div>
+            <div style="margin-top:12px" class="levers" id="levers"></div>
+          </div>
+          <div class="card"><h2>Guardrails</h2><div class="checks" id="checks"></div>
+            <h2 style="margin-top:14px">Facts used</h2><ul class="facts" id="facts"></ul></div>
+          <div class="card">
+            <div class="tabs" id="ctabs"></div>
+            <pre class="json" id="cjson">—</pre>
+            <div id="editWrap" style="display:none">
+              <textarea id="editor"></textarea>
+              <div class="row2" style="margin-top:8px"><button class="btn sm" id="recompose">Recompose with edited contexts</button>
+                <span class="pill">Try: change performance numbers, add a digest item, or invent a new trigger kind</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LAB ============ -->
+    <section class="view" id="v-lab">
+      <h1>Conversation Lab</h1>
+      <p class="sub">Play the merchant or customer, as the judge does in the replay phase. Each turn shows the bot's action and its reasoning.</p>
+      <div class="grid" style="grid-template-columns:minmax(360px,420px) 1fr;align-items:start">
+        <div>
+          <div class="row2" style="margin-bottom:10px"><select id="labTrig" style="flex:1"></select><button class="btn" id="labStart">Start</button></div>
+          <div class="phone"><div class="screen">
+            <div class="wa-head"><div class="avatar" id="labAv">V</div><div><b id="labWho">—</b><small id="labSub">start a conversation</small></div></div>
+            <div class="wa-body" id="labBody"><div class="empty">Choose a trigger and press Start</div></div>
+            <div class="wa-input"><input id="labIn" placeholder="Type as the merchant…" /><button class="btn sm" id="labSend">Send</button></div>
+          </div></div>
+        </div>
+        <div class="grid" style="gap:14px">
+          <div class="card"><h2>Replay scenarios</h2>
+            <div class="chips" id="scen"></div>
+            <div class="sub" style="margin:6px 0 0;font-size:12px">"Auto-reply ×3" sends the same canned text three times. "Full replay" runs a 4-turn arc.</div>
+          </div>
+          <div class="card"><h2>Bot decisions</h2><div id="labLog" class="log"><div class="empty">No turns yet</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TESTS ============ -->
+    <section class="view" id="v-tests">
+      <h1>Canonical test suite</h1>
+      <p class="sub">The 30 (merchant, trigger) pairs from <span class="mono">generate_dataset.py</span>, composed live, with each output's guardrail checks.</p>
+      <div class="row2" style="margin-bottom:14px">
+        <button class="btn" id="runTests">Run all 30</button>
+        <a class="btn ghost" href="/ui/api/submission.jsonl">⬇ submission.jsonl</a>
+        <input id="tq" placeholder="Filter…" />
+        <span class="pill" id="tsum"></span>
+      </div>
+      <div class="grid results" id="results"><div class="empty">Press "Run all 30"</div></div>
+    </section>
+
+    <!-- ============ LIVE ============ -->
+    <section class="view" id="v-live">
+      <h1>Live judge monitor</h1>
+      <p class="sub">Real traffic on <span class="mono">/v1/*</span>: context pushes, ticks, sends and replies. Refreshes every 3s.</p>
+      <div class="grid kpis" id="liveKpis"></div>
+      <div class="grid" style="grid-template-columns:1.2fr 1fr;margin-top:16px;align-items:start">
+        <div class="card"><h2>Event stream</h2><div class="log" id="events"><div class="empty">Waiting for judge traffic…</div></div></div>
+        <div class="card"><h2>Conversations</h2><div id="convs" class="log"><div class="empty">None yet</div></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api = async (p, o) => { const r = await fetch(p, o); if (!r.ok) throw new Error(await r.text()); return r.json(); };
+const post = (p, b) => api(p, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(b)});
+const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),1800); };
+const time = () => new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+const initials = s => (s||"V").replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "V";
+const fmtWA = s => esc(s).replace(/\*(.+?)\*/g, "<b>$1</b>");
+
+// ---------- nav
+$$("#nav button").forEach(b => b.onclick = () => {
+  $$("#nav button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  $$(".view").forEach(v=>v.classList.remove("on")); $("#v-"+b.dataset.v).classList.add("on");
+  if (b.dataset.v === "live") refreshLive();
+});
+
+// ---------- overview
+let catalog = null;
+async function loadOverview(){
+  try {
+    const o = await api("/ui/api/overview");
+    $("#health").innerHTML = `<span class="dot"></span>healthy · up ${Math.round(o.judge.uptime_seconds/60)}m`;
+    $("#llmlabel").innerHTML = `<span class="pill">${o.llm.enabled ? "LLM polish: "+esc(o.llm.label) : "Deterministic mode"}</span>`;
+    const c = o.judge.contexts, s = o.judge.stats;
+    $("#kpis").innerHTML = [
+      ["Judge contexts", Object.values(c).reduce((a,b)=>a+b,0), `${c.category} cat · ${c.merchant} mer · ${c.customer} cust · ${c.trigger} trg`],
+      ["Actions sent", s.actions_sent, `${s.ticks} ticks received`],
+      ["Replies handled", s.replies, `${o.judge.conversations} conversations`],
+      ["Errors", s.errors, s.errors ? "see Live monitor" : "clean run"],
+    ].map(([l,v,sub])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join("");
+    $("#contract").innerHTML = ["POST /v1/context","POST /v1/tick","POST /v1/reply","GET  /v1/healthz","GET  /v1/metadata","POST /v1/teardown"]
+      .map(e=>`<div>${e.split(" ")[0]}</div><div>${e.split(/\s+/)[1]} <span class="ok">●</span></div>`).join("");
+  } catch(e){ $("#health").innerHTML = `<span class="dot" style="background:var(--bad)"></span>offline`; }
+}
+
+// ---------- studio
+let current = null, ctxTab = "trigger";
+async function loadCatalog(){
+  catalog = await api("/ui/api/catalog");
+  $("#fcat").innerHTML = `<option value="">All categories</option>` + catalog.categories.map(c=>`<option>${c}</option>`).join("");
+  renderList();
+  $("#labTrig").innerHTML = catalog.triggers.filter(t=>!t.placeholder || t.scope==="customer")
+     .map(t=>`<option value="${t.id}">${esc(t.kind)} — ${esc(t.customer || t.merchant)}</option>`).join("");
+}
+function renderList(){
+  const q = $("#q").value.toLowerCase(), fc = $("#fcat").value, seed = $("#fseed").checked, cust = $("#fcust").checked;
+  const items = catalog.triggers.filter(t =>
+    (!fc || t.category===fc) && (!seed || !t.placeholder) && (!cust || t.scope==="customer") &&
+    (!q || [t.kind,t.merchant,t.city,t.customer,t.id].join(" ").toLowerCase().includes(q)));
+  $("#tlist").innerHTML = items.map(t => `<div class="titem ${current===t.id?"on":""}" data-id="${t.id}">
+    <div class="k">${esc(t.kind)}${t.scope==="customer"?'<span class="tag cust">customer</span>':""}${t.placeholder?'<span class="tag gen">generated</span>':""}<span class="tag">u${t.urgency}</span></div>
+    <div class="m">${esc(t.merchant)} · ${esc(t.city)}${t.customer? " → "+esc(t.customer):""}</div></div>`).join("") || `<div class="empty">No match</div>`;
+  $$("#tlist .titem").forEach(el => el.onclick = () => composeTrig(el.dataset.id));
+}
+["#q","#fcat","#fseed","#fcust"].forEach(s => $(s).addEventListener("input", renderList));
+
+let lastCtx = null;
+async function composeTrig(id){
+  current = id; renderList();
+  $("#waOne").innerHTML = `<div class="empty"><span class="spin"></span></div>`;
+  const r = await post("/ui/api/compose", {trigger_id:id});
+  showResult(r);
+}
+function showResult(r){
+  lastCtx = r.contexts;
+  const m = r.contexts.merchant || {}, c = r.contexts.customer, toCust = r.send_as !== "vera";
+  const who = toCust ? ((c?.identity?.name)||"Customer") : (m.identity?.name || "Merchant");
+  $("#whoTo").textContent = who;
+  $("#whoSub").textContent = toCust ? `from ${m.identity?.name} (on behalf)` : "from Vera · magicpin";
+  $("#av").textContent = initials(who);
+  $("#waOne").innerHTML = `<div class="sys">${toCust ? "Sent from the merchant's WhatsApp number" : "Template message · first outbound"}</div>
+     <div class="bubble out">${fmtWA(r.body)}<span class="t">${time()} ✓✓</span></div>`;
+  $("#lat").textContent = `${r.latency_ms} ms · ${r.meta.source}`;
+  $("#meta").innerHTML = [
+    ["Trigger kind", r.meta.trigger_kind], ["Handler", r.meta.handler], ["send_as", r.send_as], ["CTA", r.cta],
+    ["Language", r.meta.language], ["Template", r.template_name], ["Suppression", r.suppression_key],
+  ].map(([k,v])=>`<div>${k}</div><div class="mono">${esc(v)}</div>`).join("");
+  $("#rat").textContent = r.rationale;
+  $("#levers").innerHTML = (r.meta.levers||[]).map(l=>`<span>${esc(l)}</span>`).join("");
+  const ch = r.meta.checks;
+  const row = (ok, label, extra="") => `<div class="check"><span class="${ok===true?"ok":ok===false?"no":"meh"}">${ok===true?"✔":ok===false?"✘":"◐"}</span>${label}${extra?` <span class="mono" style="color:var(--muted)">${esc(extra)}</span>`:""}</div>`;
+  $("#checks").innerHTML =
+    row(ch.grounded ? true : "meh", `${ch.numbers_total} numbers traced`, ch.numbers_ungrounded.length? `derived: ${ch.numbers_ungrounded.join(", ")}`:"") +
+    row(ch.taboo_hits.length===0, "No taboo vocabulary", ch.taboo_hits.join(", ")) +
+    row(ch.urls.length===0, "No URLs") +
+    row(ch.single_cta, "Single CTA") +
+    row(ch.cta_in_last_sentence, "CTA in last sentence") +
+    row(true, `${ch.length} chars`);
+  $("#facts").innerHTML = (r.meta.facts||[]).map(f=>`<li>${esc(f)}</li>`).join("") || "<li>—</li>";
+  renderCtxTabs();
+}
+function renderCtxTabs(){
+  const tabs = ["trigger","merchant","category","customer","edit"];
+  $("#ctabs").innerHTML = tabs.map(t=>`<button class="${ctxTab===t?"on":""}" data-t="${t}">${t==="edit"?"✎ edit & inject":t}</button>`).join("");
+  $$("#ctabs button").forEach(b=>b.onclick=()=>{ctxTab=b.dataset.t; renderCtxTabs();});
+  const edit = ctxTab==="edit";
+  $("#editWrap").style.display = edit ? "block":"none";
+  $("#cjson").style.display = edit ? "none":"block";
+  if (!lastCtx) return;
+  if (edit) $("#editor").value = JSON.stringify(lastCtx, null, 2);
+  else $("#cjson").textContent = JSON.stringify(lastCtx[ctxTab], null, 2);
+}
+$("#recompose").onclick = async () => {
+  let custom; try { custom = JSON.parse($("#editor").value); } catch(e){ return toast("JSON parse error"); }
+  const r = await post("/ui/api/compose", {custom}); showResult(r); ctxTab="edit"; renderCtxTabs(); toast("Recomposed with injected context");
+};
+
+// ---------- lab
+let labConv = null, labRole = "merchant";
+const SCEN = [
+  ["✅ Yes, let's do it", "Ok lets do it. Whats next?"], ["🇮🇳 haan kar do", "haan kar do bhai"], ["✔ CONFIRM", "CONFIRM"],
+  ["🤖 Auto-reply ×3", "__AUTO__"], ["😠 Hostile", "Why are you bothering me. This is useless. Stop sending these."],
+  ["🧾 GST curveball", "Btw can you also help me with my GST filing this month?"], ["💰 Price?", "How much does this cost?"],
+  ["⏳ Busy", "busy right now, call me tomorrow"], ["🙅 Not now", "no thanks"], ["🎬 Full replay", "__REPLAY__"],
+];
+$("#scen").innerHTML = SCEN.map(([l,m],i)=>`<span class="chip" data-i="${i}">${l}</span>`).join("");
+$$("#scen .chip").forEach(c=>c.onclick=async()=>{
+  const m = SCEN[+c.dataset.i][1];
+  if (!labConv) await labStart();
+  if (m==="__AUTO__") { for (let i=0;i<3;i++) await labSay("Thank you for contacting us! Our team will respond shortly."); }
+  else if (m==="__REPLAY__") { for (const x of ["What is this about?","Ok lets do it. Whats next?","CONFIRM","thanks"]) await labSay(x); }
+  else await labSay(m);
+});
+function labBubble(cls, html){ $("#labBody").insertAdjacentHTML("beforeend", cls==="sys"||cls.startsWith("sys")?`<div class="${cls}">${html}</div>`:`<div class="bubble ${cls}">${html}<span class="t">${time()}${cls==="out"?" ✓✓":""}</span></div>`); $("#labBody").scrollTop = 1e9; }
+function labLog(dir, action, text, rat){
+  const el = $("#labLog"); if (el.querySelector(".empty")) el.innerHTML = "";
+  el.insertAdjacentHTML("afterbegin", `<div class="row"><span>${time()}</span><span class="kind ${action==="send"?"k-send":action==="wait"?"k-tick":action==="end"?"k-error":"k-reply"}">${esc(action)}</span><span>${dir?`<b>${esc(dir)}</b> `:""}${esc(text||"")}${rat?`<div style="color:var(--muted);margin-top:3px">↳ ${esc(rat)}</div>`:""}</span></div>`);
+}
+async function labStart(){
+  const r = await post("/ui/api/chat/start", {trigger_id: $("#labTrig").value});
+  labConv = r.conversation_id; labRole = r.role;
+  const m = r.opening;
+  $("#labWho").textContent = m.meta.merchant; $("#labSub").textContent = labRole==="customer" ? "you are the customer" : "you are the merchant";
+  $("#labAv").textContent = initials(m.meta.merchant);
+  $("#labIn").placeholder = `Type as the ${labRole}…`;
+  $("#labBody").innerHTML = `<div class="sys">${esc(m.meta.trigger_kind)} · ${esc(m.send_as)}</div>`;
+  labBubble("in", fmtWA(m.body));
+  $("#labLog").innerHTML = ""; labLog("open", "send", m.cta, m.rationale);
+}
+async function labSay(text){
+  if (!text) return; if (!labConv) await labStart();
+  labBubble("out", esc(text)); labLog("you:", "in", text);
+  const r = await post("/ui/api/chat/reply", {conversation_id: labConv, message: text, role: labRole});
+  if (r.action==="send") labBubble("in", fmtWA(r.body));
+  else if (r.action==="wait") labBubble("sys wait", `⏸ bot waits ${Math.round(r.wait_seconds/3600)}h`);
+  else labBubble("sys end", "■ conversation ended by bot");
+  labLog("", r.action, r.body || (r.wait_seconds? `${r.wait_seconds}s`:""), r.rationale);
+}
+$("#labStart").onclick = labStart;
+$("#labSend").onclick = () => { const v=$("#labIn").value.trim(); $("#labIn").value=""; labSay(v); };
+$("#labIn").addEventListener("keydown", e => { if (e.key==="Enter") $("#labSend").click(); });
+
+// ---------- tests
+let testData = [];
+$("#runTests").onclick = async () => {
+  $("#runTests").innerHTML = `<span class="spin"></span> Running`;
+  const r = await post("/ui/api/run-tests", {}); testData = r.results; renderTests();
+  $("#runTests").textContent = "Re-run all 30";
+};
+$("#tq").addEventListener("input", renderTests);
+function renderTests(){
+  const q = $("#tq").value.toLowerCase();
+  const items = testData.filter(t => !q || JSON.stringify([t.kind,t.merchant,t.result.body]).toLowerCase().includes(q));
+  const ok = testData.filter(t=>t.result.meta.checks.ok).length;
+  const avg = testData.length ? (testData.reduce((a,t)=>a+t.latency_ms,0)/testData.length).toFixed(1) : 0;
+  $("#tsum").textContent = `${ok}/${testData.length} pass guardrails · avg ${avg} ms`;
+  $("#results").innerHTML = items.map(t => { const r=t.result, c=r.meta.checks; return `<div class="card res">
+    <div class="hd"><div><b>${t.test_id}</b> <span class="tag">${esc(t.kind)}</span> <span class="tag ${r.send_as!=="vera"?"cust":""}">${esc(r.send_as)}</span></div>
+      <span class="${c.ok?"ok":"no"}">${c.ok?"✔ guardrails":"✘ check"}</span></div>
+    <div class="m" style="color:var(--muted);font-size:12px;margin-bottom:6px">${esc(t.merchant)} · ${esc(t.category)}</div>
+    <div class="body">${fmtWA(r.body)}</div>
+    <div class="ft"><span class="pill">cta: ${esc(r.cta)}</span><span class="pill">${esc(r.meta.language)}</span><span class="pill">${c.length} chars</span><span class="pill">${t.latency_ms} ms</span></div>
+    <div style="color:var(--muted);font-size:12px;margin-top:8px">${esc(r.rationale)}</div></div>`; }).join("");
+}
+
+// ---------- live
+async function refreshLive(){
+  try {
+    const [e, cv] = await Promise.all([api("/ui/api/events"), api("/ui/api/judge/conversations")]);
+    const c = e.contexts, s = e.stats;
+    $("#liveKpis").innerHTML = [["Context pushes", s.context_pushes], ["Ticks", s.ticks], ["Actions sent", s.actions_sent], ["Replies", s.replies]]
+      .map(([l,v])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+    $("#events").innerHTML = e.events.length ? e.events.map(ev => `<div class="row"><span>${esc(ev.ts.slice(11,19))}</span><span class="kind k-${esc(ev.kind)}">${esc(ev.kind)}</span><span>${esc(ev.msg)}${ev.data&&ev.data.body?`<div style="color:var(--muted)">${esc(ev.data.body.slice(0,180))}…</div>`:""}</span></div>`).join("") : `<div class="empty">Waiting for judge traffic…</div>`;
+    $("#convs").innerHTML = cv.conversations.length ? cv.conversations.slice().reverse().map(x => `<div class="row"><span>${esc(x.stage)}</span><span class="kind ${x.status==="ended"?"k-error":"k-send"}">${esc(x.status)}</span><span><b>${esc(x.id)}</b> · ${esc(x.kind)} · ${x.turns.length} turns</span></div>`).join("") : `<div class="empty">None yet</div>`;
+  } catch(_){}
+}
+setInterval(() => { if ($("#v-live").classList.contains("on")) refreshLive(); }, 3000);
+setInterval(loadOverview, 10000);
+
+loadOverview(); loadCatalog().then(()=>{ const first = catalog.triggers.find(t=>t.id.startsWith("trg_001")); if(first) composeTrig(first.id); });
+</script>
+</body>
+</html>
